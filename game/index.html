@@ -7,62 +7,76 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main id="app" aria-label="Twinlight Atelier spot the difference game">
-  <header id="topbar">
-    <div class="brand"><span class="lamp" aria-hidden="true"></span><div><h1>Twinlight Atelier</h1><p id="levelName">Harbor at Dawn</p></div></div>
-    <div class="hud" role="status" aria-live="polite">
-      <span id="counter" class="counter">9 of 9 remain</span>
-      <span id="pips" aria-hidden="true"></span>
-      <span id="timer" title="Lamp oil remaining">3:00</span>
-      <span id="score" title="Score">Score 0</span>
-      <span id="mistakes" title="Mistakes">Mistakes 0</span>
+<div class="wrap" id="wrap">
+  <header class="topbar" aria-label="Game status">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">&#10022;</div>
+      <div>
+        <h1>Twinlight Atelier</h1>
+        <p id="levelName">Harbor at Dawn</p>
+      </div>
+    </div>
+    <div class="remain-box" aria-live="polite">
+      <span id="remainCount">9 of 9 remain</span>
+      <span id="progressPips" class="pips" aria-hidden="true"></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><label>Lamp oil</label><strong id="timerText">3:00</strong>
+        <span class="oilbar"><span id="oilFill"></span></span></div>
+      <div class="stat"><label>Score</label><strong id="scoreText">0</strong></div>
+      <div class="stat"><label>Mistakes</label><strong id="mistakeText">0</strong></div>
+      <div class="stat"><label>Hints</label><strong id="hintText">3</strong></div>
     </div>
     <nav class="tools" aria-label="Game tools">
-      <button id="hintBtn" type="button" title="Hint (H)">Hint <b id="hintCount">3</b></button>
-      <button id="lensBtn" type="button" aria-pressed="false" title="Magnifier (hold Shift or toggle)">Lens</button>
-      <button id="contrastBtn" type="button" aria-pressed="false" title="High contrast markers">Contrast</button>
-      <button id="soundBtn" type="button" aria-pressed="true" title="Sound on or off">Sound</button>
-      <button id="pauseBtn" type="button" title="Pause (Esc)">Pause</button>
-      <button id="restartBtn" type="button" title="Restart level (R)">Restart</button>
+      <button id="hintBtn" type="button" aria-label="Use a hint (H)">Hint</button>
+      <button id="zoomBtn" type="button" aria-label="Toggle magnifier (Shift)" aria-pressed="false">Magnifier</button>
+      <button id="pauseBtn" type="button" aria-label="Pause (Esc)">Pause</button>
+      <button id="restartBtn" type="button" aria-label="Restart level (R)">Restart</button>
+      <button id="levelsBtn" type="button" aria-label="Choose a painting">Paintings</button>
+      <button id="soundBtn" type="button" aria-label="Toggle sound" aria-pressed="true">Sound on</button>
+      <button id="contrastBtn" type="button" aria-label="Toggle high contrast markers" aria-pressed="false">Contrast</button>
     </nav>
   </header>
-  <section id="stageWrap">
-    <canvas id="stage" width="1248" height="352" tabindex="0" role="application"
-      aria-label="Two twin paintings. Click a difference on either painting, or move the mirrored reticle with arrow keys and press Enter to mark."></canvas>
-    <div id="overlay" hidden>
-      <div class="card">
-        <h2 id="overlayTitle">Level complete</h2>
-        <div id="stars" aria-label="Star rating"></div>
-        <p id="overlayText"></p>
-        <div class="cardBtns">
-          <button id="nextBtn" type="button">Next painting</button>
-          <button id="againBtn" type="button">Play again</button>
-          <button id="levelsBtn" type="button">Paintings</button>
-        </div>
+
+  <main class="stage" id="stage">
+    <canvas id="board" width="1248" height="352" tabindex="0" role="application"
+      aria-label="Twin paintings. Click either painting to mark a difference, or move the brass reticle with arrow keys and press Enter."></canvas>
+
+    <section id="levelPanel" class="overlay" aria-label="Choose a painting" hidden>
+      <h2>Choose a painting to restore</h2>
+      <p class="overlay-sub">Each twin pair hides nine changes. Find them all before the lamp oil runs dry.</p>
+      <div id="levelCards" class="level-cards"></div>
+      <button id="closeLevelsBtn" type="button">Back to the easel</button>
+    </section>
+
+    <section id="resultPanel" class="overlay result" aria-label="Level result" hidden>
+      <h2 id="resultTitle">Painting restored</h2>
+      <div id="resultStars" class="stars" aria-label="Star rating"></div>
+      <p id="resultLine"></p>
+      <p id="resultDetail" class="overlay-sub"></p>
+      <div class="result-actions">
+        <button id="nextBtn" type="button">Next painting</button>
+        <button id="retryBtn" type="button">Restore again</button>
+        <button id="resultLevelsBtn" type="button">All paintings</button>
       </div>
-    </div>
-    <div id="levelSelect" hidden>
-      <div class="card wide">
-        <h2>The Atelier Wall</h2>
-        <p>Restore each pair of twin paintings. Find every change before the lamp oil runs out.</p>
-        <div id="levelGrid"></div>
-        <button id="closeLevels" type="button">Back to painting</button>
+    </section>
+
+    <section id="pausePanel" class="overlay" aria-label="Paused" hidden>
+      <h2>The lamp rests</h2>
+      <p class="overlay-sub">Paused. The twin paintings will wait for you.</p>
+      <div class="result-actions">
+        <button id="resumeBtn" type="button">Resume</button>
+        <button id="pauseRestartBtn" type="button">Restart level</button>
+        <button id="pauseLevelsBtn" type="button">All paintings</button>
       </div>
-    </div>
-  </section>
-  <footer id="bottombar">
-    <button id="wallBtn" type="button">Paintings</button>
-    <p id="message" role="status" aria-live="polite">Click a difference on either painting. Gold rings mark what you restore.</p>
-    <p class="keys">Arrows + Enter mark &middot; H hint &middot; Shift lens &middot; R restart &middot; Esc pause</p>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <p id="message" aria-live="polite">Click either painting where the twins disagree.</p>
+    <p class="keys">Arrows move reticle &middot; Enter mark &middot; H hint &middot; Shift magnifier &middot; R restart &middot; Esc pause</p>
   </footer>
-</main>
-<script src="src/save.js"></script>
-<script src="src/audio.js"></script>
-<script src="src/art.js"></script>
-<script src="src/scenes.js"></script>
-<script src="src/differences.js"></script>
-<script src="src/hud.js"></script>
-<script src="src/input.js"></script>
-<script src="src/main.js"></script>
+</div>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

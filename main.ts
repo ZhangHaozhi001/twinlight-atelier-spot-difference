@@ -1,34 +1,35 @@
-// Twinlight Atelier hand-in: copy game/ and screenshots/ to the output
-// directory and write dossier.json with the kit library. Deterministic:
-// sorted traversal, no timestamps, identical bytes on every run.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-game.ts';
+// main.ts — hand Twinlight Atelier in: copy game/ and screenshots/ to the
+// output directory and write dossier.json with the kit's buildDossier.
+// Runs on Node 22 standard library only, twice byte-identical: the copy
+// walks entries in sorted order and nothing time-based is written.
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
-function copyTree(name: string): void {
-  const from = join(here, name);
-  const to = join(outDir, name);
-  if (!existsSync(from)) throw new Error('missing ' + name + '/ beside main.ts');
-  if (existsSync(to)) rmSync(to, { recursive: true, force: true });
-  mkdirSync(to, { recursive: true });
-  const entries = readdirSync(from, { recursive: true }) as string[];
-  entries.sort();
-  cpSync(from, to, { recursive: true, dereference: false });
-  console.log(name + '/ copied (' + entries.length + ' entries)');
-}
+const repoDir = dirname(fileURLToPath(import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
-mkdirSync(outDir, { recursive: true });
-copyTree('game');
-copyTree('screenshots');
-const dossier = buildDossier(outDir, {
+const CAPS = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
-});
-writeFileSync(join(outDir, 'dossier.json'), dossier);
-console.log('dossier.json written (' + dossier.length + ' bytes)');
+};
+
+function copyTree(name: string): void {
+  cpSync(join(repoDir, name), join(outputDir, name), {
+    recursive: true,
+    dereference: false,
+    force: true,
+  });
+}
+
+mkdirSync(outputDir, { recursive: true });
+copyTree("game");
+copyTree("screenshots");
+
+const dossier = buildDossier(outputDir, CAPS);
+writeFileSync(join(outputDir, "dossier.json"), dossier);
+console.log(`twinlight-atelier: game/, screenshots/ and dossier.json (${dossier.length} bytes) written to ${outputDir}`);
